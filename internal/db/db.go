@@ -5,7 +5,7 @@ import (
 
 	"github.com/fengyuanluo/go-backend-template/internal/conf"
 	"github.com/fengyuanluo/go-backend-template/internal/model"
-	"gorm.io/driver/sqlite"
+	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -32,7 +32,7 @@ func InitDB() error {
 	if err != nil {
 		return err
 	}
-	return db.AutoMigrate(new(model.User))
+	return db.AutoMigrate(new(model.User), new(model.Category), new(model.Bookmark))
 }
 
 func Close() error {

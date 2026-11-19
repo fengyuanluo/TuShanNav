@@ -65,6 +65,10 @@ var startCmd = &cobra.Command{
 			log.Errorf("user init error: %v", err)
 			return
 		}
+		if err := op.StateInit(); err != nil {
+			log.Errorf("state init error: %v", err)
+			return
+		}
 	},
 }
 

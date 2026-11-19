@@ -21,6 +21,10 @@ func init() {
 	router.NewGroupRouter("/api/v1/user").
 		Use(middleware.Auth()).
 		AddRoute(
+			router.NewRoute("/me", http.MethodGet).
+				Handle(me),
+		).
+		AddRoute(
 			router.NewRoute("/change-password", http.MethodPost).
 				Handle(changePassword),
 		).
@@ -59,6 +63,19 @@ func login(c *gin.Context) {
 	resp.Success(c, model.UserLoginResponse{Token: token, ExpireAt: expire})
 }
 
+// @Summary 获取当前用户
+// @Description 需要携带 Authorization 的 Bearer Token
+// @Tags 用户
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} resp.ResponseStruct{data=map[string]string} "成功"
+// @Failure 401 {object} resp.ResponseStruct "认证失败"
+// @Router /v1/user/me [get]
+func me(c *gin.Context) {
+	user := op.UserGet()
+	resp.Success(c, map[string]string{"username": user.Username})
+}
+
 // @Summary 修改密码
 // @Description 需要携带 Authorization 的 Bearer Token
 // @Tags 用户
@@ -78,7 +95,7 @@ func changePassword(c *gin.Context) {
 		return
 	}
 	if err := op.UserChangePassword(user.OldPassword, user.NewPassword); err != nil {
-		resp.Error(c, http.StatusInternalServerError, resp.ErrDatabase)
+		resp.Error(c, http.StatusBadRequest, resp.ErrValidation)
 		return
 	}
 	resp.Success(c, "password changed successfully")
@@ -103,7 +120,7 @@ func changeUsername(c *gin.Context) {
 		return
 	}
 	if err := op.UserChangeUsername(user.NewUsername); err != nil {
-		resp.Error(c, http.StatusInternalServerError, resp.ErrDatabase)
+		resp.Error(c, http.StatusBadRequest, resp.ErrValidation)
 		return
 	}
 	resp.Success(c, "username changed successfully")

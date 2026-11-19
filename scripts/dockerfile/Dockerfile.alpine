@@ -9,8 +9,8 @@ RUN apk add --no-cache alpine-conf ca-certificates su-exec && \
     rm -rf /var/cache/apk/* && \
     mkdir -p /app
 
-COPY build/docker/${TARGETPLATFORM}/example /app/example
-COPY scripts/dockerfiles/entrypoint.sh /entrypoint.sh
+COPY build/docker/${TARGETPLATFORM}/tushannav /app/tushannav
+COPY scripts/dockerfile/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 

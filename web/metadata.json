@@ -1,0 +1,7 @@
+{
+  "name": "TuShanNav - AI Powered Navigation",
+  "description": "A modern, responsive navigation dashboard with public/private bookmark management, import/export capabilities, and Gemini AI-powered smart categorization.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

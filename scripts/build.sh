@@ -11,7 +11,7 @@ trap 'handle_error $? $LINENO' ERR
 # =============================================================================
 
 # Project configuration
-readonly APP_NAME="Example"
+readonly APP_NAME="tushannav"
 readonly MAIN_DIR="./"
 readonly OUTPUT_DIR="build"
 
@@ -22,10 +22,11 @@ readonly GIT_VERSION="$(git describe --tags --abbrev=0 2>/dev/null || echo 'dev'
 readonly COMMIT_ID="$(git rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
 
 # Build flags
-readonly LDFLAGS="-X 'example/internal/conf.Version=${GIT_VERSION}' \
-                  -X 'example/internal/conf.BuildTime=${BUILD_TIME}' \
-                  -X 'example/internal/conf.Author=${GIT_AUTHOR}' \
-                  -X 'example/internal/conf.Commit=${COMMIT_ID}' \
+readonly MODULE_PATH="$(go list -m -f '{{.Path}}')"
+readonly LDFLAGS="-X '${MODULE_PATH}/internal/conf.Version=${GIT_VERSION}' \
+                  -X '${MODULE_PATH}/internal/conf.BuildTime=${BUILD_TIME}' \
+                  -X '${MODULE_PATH}/internal/conf.Author=${GIT_AUTHOR}' \
+                  -X '${MODULE_PATH}/internal/conf.Commit=${COMMIT_ID}' \
                   -s -w"
 
 # =============================================================================
@@ -162,6 +163,27 @@ prepare_environment() {
     fi
 
     log_success "Build environment ready"
+}
+
+build_frontend() {
+    if [ ! -d "web" ]; then
+        log_warning "web directory not found, skipping frontend build"
+        return 0
+    fi
+
+    log_step "Building frontend assets"
+
+    if ! command_exists npm; then
+        log_error "npm is not installed. Please install Node.js from https://nodejs.org/"
+        return 1
+    fi
+
+    if ! (cd web && npm install && npm run build); then
+        log_error "Frontend build failed"
+        return 1
+    fi
+
+    log_success "Frontend build completed"
 }
 
 # =============================================================================
@@ -433,6 +455,10 @@ main() {
             log_error "Failed to prepare build environment"
             exit 1
         fi
+        if ! build_frontend; then
+            log_error "Failed to build frontend assets"
+            exit 1
+        fi
 
         # Build for specified platform
         log_step "Building binary"
@@ -453,6 +479,10 @@ main() {
         # Setup
         if ! prepare_environment; then
             log_error "Failed to prepare build environment"
+            exit 1
+        fi
+        if ! build_frontend; then
+            log_error "Failed to build frontend assets"
             exit 1
         fi
 

@@ -1,6 +1,7 @@
 package conf
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -47,7 +48,8 @@ func Load(path string) error {
 	if err := viper.ReadInConfig(); err == nil {
 		log.Infof("Using config file: %s", viper.ConfigFileUsed())
 	} else {
-		if _, ok := err.(viper.ConfigFileNotFoundError); ok {
+		var notFound viper.ConfigFileNotFoundError
+		if errors.As(err, &notFound) || os.IsNotExist(err) {
 			log.Infof("Config file not found, creating default config")
 			if err := os.MkdirAll("data", 0755); err != nil {
 				log.Errorf("Failed to create data directory: %v", err)
@@ -67,7 +69,7 @@ func Load(path string) error {
 }
 
 func setDefaults() {
-	viper.SetDefault("server.host", "127.0.0.1")
+	viper.SetDefault("server.host", "0.0.0.0")
 	viper.SetDefault("server.port", 8080)
 	viper.SetDefault("database.type", "sqlite")
 	viper.SetDefault("database.path", "data/data.db")
